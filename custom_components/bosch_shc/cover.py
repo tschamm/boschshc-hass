@@ -13,9 +13,8 @@ from boschshcpy import (
 )
 from boschshcpy.device import SHCDevice
 from boschshcpy.exceptions import SHCException
+from homeassistant.components import cover as ha_cover
 from homeassistant.components.cover import (
-    ATTR_POSITION,
-    ATTR_TILT_POSITION,
     CoverDeviceClass,
     CoverEntity,
     CoverEntityFeature,
@@ -29,6 +28,15 @@ from homeassistant.helpers.event import async_call_later
 
 from .const import DOMAIN, LOGGER
 from .entity import SHCEntity, async_migrate_to_new_unique_id, device_excluded
+
+if hasattr(ha_cover, "CoverServiceArgument"):
+    _ARG_POSITION: str = ha_cover.CoverServiceArgument.POSITION
+    _ARG_TILT_POSITION: str = ha_cover.CoverServiceArgument.TILT_POSITION
+else:
+    # Keep the action keys available on older supported Home Assistant versions.
+    _ARG_POSITION = "position"
+    _ARG_TILT_POSITION = "tilt_position"
+
 
 PARALLEL_UPDATES = 1
 
@@ -456,7 +464,7 @@ class ShutterControlCover(SHCEntity, CoverEntity):  # type: ignore[misc]
         if self._device.device_model == "MICROMODULE_SHUTTER":
             self._micromodule_keypad_switch_off()
         self._last_position = round(float(self._device.level) * 100.0)
-        position = kwargs[ATTR_POSITION]
+        position = kwargs[_ARG_POSITION]
         try:
             await self._device.async_set_level(position / 100.0)
         except SHCException as err:
@@ -553,7 +561,7 @@ class BlindsControlCover(ShutterControlCover, CoverEntity):  # type: ignore[misc
     async def async_set_cover_position(self, **kwargs: Any) -> None:
         """Move the cover (lift) to a specific position via ShutterControl.level."""
         self._last_position = round(float(self._device.level) * 100.0)
-        position = kwargs[ATTR_POSITION]
+        position = kwargs[_ARG_POSITION]
         try:
             await self._device.async_set_level(position / 100.0)
         except SHCException as err:
@@ -663,7 +671,7 @@ class BlindsControlCover(ShutterControlCover, CoverEntity):  # type: ignore[misc
 
     async def async_set_cover_tilt_position(self, **kwargs: Any) -> None:
         """Move the cover tilt to a specific position."""
-        tilt_position = kwargs[ATTR_TILT_POSITION]
+        tilt_position = kwargs[_ARG_TILT_POSITION]
         try:
             await self._device.async_set_target_angle(1.0 - (tilt_position / 100.0))
         except SHCException as err:

@@ -15,10 +15,8 @@ from boschshcpy import (
 )
 from boschshcpy.device import SHCDevice
 from boschshcpy.exceptions import SHCException
+from homeassistant.components import light as ha_light
 from homeassistant.components.light import (
-    ATTR_BRIGHTNESS,
-    ATTR_COLOR_TEMP_KELVIN,
-    ATTR_HS_COLOR,
     ColorMode,
     LightEntity,
 )
@@ -47,6 +45,17 @@ from .entity import (
     light_switch_as_light,
     light_switch_devices,
 )
+
+if hasattr(ha_light, "LightServiceArgument"):
+    _ARG_BRIGHTNESS: str = ha_light.LightServiceArgument.BRIGHTNESS
+    _ARG_COLOR_TEMP_KELVIN: str = ha_light.LightServiceArgument.COLOR_TEMP_KELVIN
+    _ARG_HS_COLOR: str = ha_light.LightServiceArgument.HS_COLOR
+else:
+    # Keep the action keys available on older supported Home Assistant versions.
+    _ARG_BRIGHTNESS = "brightness"
+    _ARG_COLOR_TEMP_KELVIN = "color_temp_kelvin"
+    _ARG_HS_COLOR = "hs_color"
+
 
 PARALLEL_UPDATES = 1
 
@@ -279,9 +288,9 @@ class LightSwitch(SHCEntity, LightEntity):  # type: ignore[misc]
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the light on."""
-        hs_color = kwargs.get(ATTR_HS_COLOR)
-        color_temp_kelvin = kwargs.get(ATTR_COLOR_TEMP_KELVIN)
-        brightness = kwargs.get(ATTR_BRIGHTNESS)
+        hs_color = kwargs.get(_ARG_HS_COLOR)
+        color_temp_kelvin = kwargs.get(_ARG_COLOR_TEMP_KELVIN)
+        brightness = kwargs.get(_ARG_BRIGHTNESS)
 
         try:
             if brightness is not None and self._device.supports_brightness:
@@ -355,7 +364,7 @@ class MotionDetectorLight(SHCEntity, LightEntity):  # type: ignore[misc]
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the light on, optionally setting brightness."""
-        brightness = kwargs.get(ATTR_BRIGHTNESS)
+        brightness = kwargs.get(_ARG_BRIGHTNESS)
         try:
             if brightness is not None:
                 # Clamp to 1 so near-zero HA values don't silently turn the light off.

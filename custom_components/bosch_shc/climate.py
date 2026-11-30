@@ -12,20 +12,29 @@ from boschshcpy import (
     SHCSession,
 )
 from boschshcpy.exceptions import JSONRPCError, SHCException
+from homeassistant.components import climate as ha_climate
 from homeassistant.components.climate import ClimateEntity
 from homeassistant.components.climate.const import (
-    ATTR_HVAC_MODE,
     ClimateEntityFeature,
     HVACAction,
     HVACMode,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
+from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import LOGGER
 from .entity import SHCEntity, device_excluded
+
+if hasattr(ha_climate, "ClimateServiceArgument"):
+    _ARG_HVAC_MODE: str = ha_climate.ClimateServiceArgument.HVAC_MODE
+    _ARG_TEMPERATURE: str = ha_climate.ClimateServiceArgument.TEMPERATURE
+else:
+    # Keep the action keys available on older supported Home Assistant versions.
+    _ARG_HVAC_MODE = "hvac_mode"
+    _ARG_TEMPERATURE = "temperature"
+
 
 PARALLEL_UPDATES = 1
 
@@ -273,13 +282,13 @@ class ClimateControl(SHCEntity, ClimateEntity):  # type: ignore[misc]
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the temperature."""
-        temperature = kwargs.get(ATTR_TEMPERATURE)
+        temperature = kwargs.get(_ARG_TEMPERATURE)
         if temperature is None:
             return
 
         # P2-B: call async_set_hvac_mode BEFORE the OFF guard so that a
         # combined temperature+mode call can change the mode first.
-        requested_hvac_mode = kwargs.get(ATTR_HVAC_MODE)  # type: ignore[assignment]
+        requested_hvac_mode = kwargs.get(_ARG_HVAC_MODE)  # type: ignore[assignment]
         # set_temperature args may provide HVAC mode as well
         hvac_mode_write_succeeded = await self._async_apply_hvac_mode(
             requested_hvac_mode  # type: ignore[arg-type]
@@ -547,14 +556,14 @@ class HeatingCircuit(SHCEntity, ClimateEntity):  # type: ignore[misc]
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set a new setpoint temperature, applying a combined hvac_mode."""
-        hvac_mode = kwargs.get(ATTR_HVAC_MODE)
+        hvac_mode = kwargs.get(_ARG_HVAC_MODE)
         if (
             hvac_mode in self.hvac_modes
             and hvac_mode != self.hvac_mode
             and not await self._write_hvac_mode(hvac_mode)
         ):
             return
-        temperature = kwargs.get(ATTR_TEMPERATURE)
+        temperature = kwargs.get(_ARG_TEMPERATURE)
         if temperature is None:
             return
         if self.min_temp <= temperature <= self.max_temp:

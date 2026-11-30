@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.12.50 — Room climate fixes and Home Assistant compatibility
+
+- Turning a room climate entity back on keeps its previous Auto or Manual mode.
+  Rooms that were cooling may still resume in heating mode (#460).
+- A room with a single radiator thermostat exposes its temperature offset on
+  the room climate device, where Better Thermostat looks for it (#445).
+- Dimmer calibration preview buttons are disabled by default on new installs.
+- Fixed Home Assistant 2026.12 deprecation warnings for device information
+  (#461).
+- Climate, cover, and light now use Home Assistant's action argument enums where
+  available. Action parameters and support for Home Assistant 2026.8 are unchanged
+  (home-assistant/core#195509).
+- Updated the test and CI dependencies.
+
 ## 0.12.49 — Room climate "turn on" keeps the previous mode
 
 - **Turning a room climate entity on (for example by voice, "turn on the
