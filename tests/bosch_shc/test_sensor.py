@@ -2374,7 +2374,7 @@ class TestBatteryLevelSensorNativeValue:
     def test_not_available(self):
         assert (
             _make_battery_level_sensor(BatteryLevelService.State.NOT_AVAILABLE).native_value
-            == "not_available"
+            is None
         )
 
 

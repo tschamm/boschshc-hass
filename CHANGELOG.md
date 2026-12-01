@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.51 — Test buttons moved to diagnostics, battery level fix
+
+- Motion Detector II walk test and detection test start/stop buttons are now
+  diagnostic entities, so a button press on a device or area no longer fires
+  both start and stop. They no longer show on auto-generated dashboards.
+- The battery level sensor shows unknown instead of "not_available" when the
+  device reports no battery level. Automations that matched the old
+  "not_available" state need to match unknown.
+- Requires boschshcpy 0.6.27, which keeps several callbacks per key so entities
+  sharing a unique ID no longer lose state updates.
+
 ## 0.12.50 — Room climate fixes and Home Assistant compatibility
 
 - Turning a room climate entity back on keeps its previous Auto or Manual mode.

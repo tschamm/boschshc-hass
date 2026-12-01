@@ -819,7 +819,8 @@ def _illuminance_value(device: _IlluminanceDevice) -> float | None:
 def _battery_level_value(device: SHCBatteryDevice) -> str | None:
     """Return the battery level state string, or None on unknown value."""
     try:
-        return str(device.batterylevel.value.lower())
+        level = str(device.batterylevel.value.lower())
+        return None if level == "not_available" else level
     except (ValueError, AttributeError) as err:
         LOGGER.warning("Unknown battery level for %s: %s", device.name, err)
         return None

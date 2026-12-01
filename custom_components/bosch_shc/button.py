@@ -518,6 +518,8 @@ class SHCWalkTestButton(SHCEntity, ButtonEntity):  # type: ignore[misc]
     Pressing starts the test; a separate stop button is also created.
     """
 
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
     _attr_translation_key = "walk_test"
 
     def __init__(self, device: SHCDevice, entry_id: str) -> None:
@@ -546,6 +548,8 @@ class SHCWalkTestStopButton(SHCEntity, ButtonEntity):  # type: ignore[misc]
     Stops an in-progress walk test by sending WALK_STATE_STOP to the
     WalkTest service.  Only created when the WalkTest service is present.
     """
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     _attr_translation_key = "walk_test_stop"
 
@@ -576,6 +580,8 @@ class SHCDetectionTestButton(SHCEntity, ButtonEntity):  # type: ignore[misc]
     created when the device carries that service (supports_detection_test).
     """
 
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
     _attr_translation_key = "detection_test"
 
     def __init__(self, device: SHCDevice, entry_id: str) -> None:
@@ -600,6 +606,8 @@ class SHCDetectionTestButton(SHCEntity, ButtonEntity):  # type: ignore[misc]
 
 class SHCDetectionTestStopButton(SHCEntity, ButtonEntity):  # type: ignore[misc]
     """Button that stops an in-progress detection (walk) test."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     _attr_translation_key = "detection_test_stop"
 
