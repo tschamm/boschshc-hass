@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.52 — Test buttons moved to diagnostics, battery level fix, regulation algorithm labels
+
+- The Radiator Thermostat II regulation algorithm select now uses the Bosch app
+  wording: Standard / Optimiert (German) and Standard / Optimized (English)
+  instead of Internal / Custom. The option values are unchanged, so automations
+  keep working.
+- Includes everything from 0.12.51, which was only published as a beta:
+  diagnostic test buttons, battery level fix, boschshcpy 0.6.27.
+
 ## 0.12.51 — Test buttons moved to diagnostics, battery level fix
 
 - Motion Detector II walk test and detection test start/stop buttons are now

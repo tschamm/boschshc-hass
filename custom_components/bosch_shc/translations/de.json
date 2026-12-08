@@ -440,8 +440,8 @@
       "thermostat_regulation_algorithm": {
         "name": "Regelalgorithmus",
         "state": {
-          "internal": "Intern",
-          "custom": "Benutzerdefiniert"
+          "internal": "Standard",
+          "custom": "Optimiert"
         }
       }
     },
