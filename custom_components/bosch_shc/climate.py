@@ -24,7 +24,7 @@ from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import LOGGER
+from .const import LOGGER, OPT_TURN_ON_MANUAL
 from .entity import SHCEntity, device_excluded
 
 if hasattr(ha_climate, "ClimateServiceArgument"):
@@ -74,6 +74,9 @@ async def async_setup_entry(
                 device=climate,
                 entry_id=config_entry.entry_id,
                 name=room_name,
+                turn_on_manual=bool(
+                    config_entry.options.get(OPT_TURN_ON_MANUAL, False)
+                ),
             )
         )
 
@@ -112,15 +115,18 @@ class ClimateControl(SHCEntity, ClimateEntity):  # type: ignore[misc]
     _attr_target_temperature_step = 0.5
     _enable_turn_on_off_backwards_compatibility = False
     _attr_translation_key = "room_climate_control"
+    _turn_on_manual = False
 
     def __init__(
         self,
         device: SHCClimateControl,
         name: str,
         entry_id: str,
+        turn_on_manual: bool = False,
     ) -> None:
         """Initialize the SHC device."""
         super().__init__(device=device, entry_id=entry_id)
+        self._turn_on_manual = turn_on_manual
         # Device name = room name (e.g. "Arbeitszimmer"); _attr_name = None
         # means the entity's friendly name IS the bare room name, no suffix
         # (HA's Entity._name_internal returns _attr_name before ever
@@ -451,13 +457,20 @@ class ClimateControl(SHCEntity, ClimateEntity):  # type: ignore[misc]
             )
 
     async def async_turn_on(self) -> None:
-        """Turn the climate device on, resuming the previous operation mode.
+        """Turn the climate device on.
 
-        OFF only writes hvacControlMode, so switching it back to HEATING (or
-        COOLING) leaves operationMode untouched and the room returns in
-        whichever of Auto/Manual it had before. #460
+        The controller reports Manual/5 degC while a room is off and switches
+        to Auto by itself when hvacControlMode returns to HEATING, so the
+        previous mode cannot be resumed. Default = Auto (controller
+        behaviour); with the turn_on_manual option it starts Manual like
+        set_hvac_mode heat. #460
         """
         if self.hvac_mode != HVACMode.OFF:
+            return
+        if self._turn_on_manual and not (
+            self._device.supports_cooling and self._device.cooling_mode
+        ):
+            await self._async_apply_hvac_mode(HVACMode.HEAT)
             return
         control_mode = (
             "COOLING"

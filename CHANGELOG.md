@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.53 — Option to start Room Climate Control in Manual on turn on
+
+- New option "Turn on climate in Manual mode" (default off). The Bosch
+  controller reports Manual / 5 °C while a room is off and switches to Auto by
+  itself when it is turned back on, so "turn on" cannot resume the previous
+  mode (#460). With the option on, `climate.turn_on` behaves like
+  `set_hvac_mode: heat` (Manual with the last manual setpoint). Rooms in
+  cooling mode are not affected. Default behaviour is unchanged (Auto).
+
 ## 0.12.52 — Test buttons moved to diagnostics, battery level fix, regulation algorithm labels
 
 - The Radiator Thermostat II regulation algorithm select now uses the Bosch app

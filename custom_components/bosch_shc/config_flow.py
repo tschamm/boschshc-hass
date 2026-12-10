@@ -77,6 +77,7 @@ from .const import (
     OPT_SUPPRESS_MOTION_INDICATOR_LIGHT,
     OPT_SUPPRESS_POWER_SENSORS,
     OPT_TEMPERATURE_DROP_ENTITIES,
+    OPT_TURN_ON_MANUAL,
 )
 from .entity import light_relay_friendly_model, light_switch_devices
 
@@ -101,6 +102,7 @@ OPTIONS_SECTIONS: dict[str, list[str]] = {
         OPT_AUTOMATION_RULES_AS_ENTITIES,
         OPT_TEMPERATURE_DROP_ENTITIES,
         OPT_KEYPAD_HA_BRIDGE,
+        OPT_TURN_ON_MANUAL,
     ],
     "presence": [
         OPT_CHILD_LOCK_ENABLED,
@@ -754,6 +756,14 @@ class OptionsFlowHandler(config_entries.OptionsFlowWithReload):  # type: ignore[
             vol.Optional(
                 OPT_KEYPAD_HA_BRIDGE,
                 default=current.get(OPT_KEYPAD_HA_BRIDGE, False),
+            )
+        ] = BooleanSelector()
+
+        # #460: what climate.turn_on does on a room climate control.
+        features_fields[
+            vol.Optional(
+                OPT_TURN_ON_MANUAL,
+                default=current.get(OPT_TURN_ON_MANUAL, False),
             )
         ] = BooleanSelector()
 

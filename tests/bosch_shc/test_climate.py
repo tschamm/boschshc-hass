@@ -1991,8 +1991,29 @@ class TestTurnOnOffClimate:
         device.async_set_hvac_control_mode.assert_awaited_with("HEATING")
         device.async_set_operation_mode.assert_not_awaited()
 
-    def test_turn_on_resumes_manual_without_touching_operation_mode(self):
-        """#460: a room that was MANUAL before OFF comes back in MANUAL."""
+    def test_turn_on_manual_option_sets_manual(self):
+        """#460: turn_on_manual option -> HEATING + MANUAL like hvac_mode heat."""
+        device = _make_cc_device(summer_mode=True, low=False)
+        entity = _make_cc(device)
+        entity._turn_on_manual = True
+        _run(entity.async_turn_on())
+        device.async_set_hvac_control_mode.assert_awaited_once_with("HEATING")
+        device.async_set_operation_mode.assert_awaited_once()
+        assert device.async_set_operation_mode.await_args.args[0].name == "MANUAL"
+
+    def test_turn_on_manual_option_keeps_cooling(self):
+        """#460: the option never overrides a cooling room."""
+        device = _make_cc_device(
+            summer_mode=True, supports_cooling=True, cooling_mode=True
+        )
+        entity = _make_cc(device)
+        entity._turn_on_manual = True
+        _run(entity.async_turn_on())
+        device.async_set_hvac_control_mode.assert_awaited_once_with("COOLING")
+        device.async_set_operation_mode.assert_not_awaited()
+
+    def test_turn_on_default_leaves_operation_mode_to_controller(self):
+        """#460: the controller picks Auto itself; only HEATING is written."""
         device = _make_cc_device(
             summer_mode=True, operation_mode_value="MANUAL", low=False
         )

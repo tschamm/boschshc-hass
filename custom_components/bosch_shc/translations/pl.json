@@ -120,7 +120,8 @@
               "room_light_groups": "Włącz grupy świateł dla poszczególnych pomieszczeń",
               "automation_rules_as_entities": "Udostępnij reguły automatyzacji Bosch jako encje",
               "temperature_drop_entities": "Włącz encje spadku temperatury",
-              "keypad_ha_bridge": "Połącz fizyczne przyciski z automatyzacjami HA"
+              "keypad_ha_bridge": "Połącz fizyczne przyciski z automatyzacjami HA",
+              "turn_on_manual": "Włączaj klimat w trybie ręcznym"
             },
             "data_description": {
               "scenarios_as_buttons": "Gdy WŁĄCZONE: każdy scenariusz Bosch SHC pojawia się również jako encja przycisku w Home Assistant (oprócz usługi `trigger_scenario`). Przydatne do kafelków pulpitu nawigacyjnego i automatyzacji wyzwalających scenariusze bezpośrednio. Domyślnie: wyłączone.",
@@ -137,7 +138,8 @@
               "room_light_groups": "Gdy WŁĄCZONE: dla każdego pomieszczenia SHC z 2 lub więcej ściemnialnymi/kolorowymi lampkami (LEDVANCE, Hue, ściemniacze Light/Shutter Control II) tworzona jest jedna zbiorcza encja `light`, dzięki której można włączyć/wyłączyć wszystkie lampki w pomieszczeniu za pomocą jednej encji — podobnie jak ogrzewanie ma już sterowanie na poziomie pomieszczenia dzięki funkcji Sterowanie klimatem pokoju. Tylko włącz/wyłącz, bez agregacji jasności/koloru. Domyślnie: wyłączone (brak nowych encji).",
               "automation_rules_as_entities": "Gdy WŁĄCZONE: dla każdej reguły automatyzacji skonfigurowanej w aplikacji Bosch tworzony jest przełącznik (włącz/wyłącz) i przycisk (ręczne wyzwolenie) — własny lokalny silnik reguł Bosch, całkowicie oddzielny od automatyzacji Home Assistant. Domyślnie: wyłączone (brak nowych encji).",
               "temperature_drop_entities": "Gdy WŁĄCZONE: tworzy przełącznik (włącz/wyłącz) i liczbę (wartość spadku) dla usługi spadku temperatury (ochrona przeciwmrozowa/otwarte okno) każdego pomieszczenia. Większość instalacji nie korzysta z tej funkcji. Domyślnie: wyłączone (brak nowych encji).",
-              "keypad_ha_bridge": "Gdy WŁĄCZONE: dla każdego urządzenia Shutter/Light Control II z fizycznym, oddzielnym przyciskiem tworzona jest niewielka automatyzacja bezpośrednio na Bosch Smart Home Controller, która po naciśnięciu przycisku generuje impuls wirtualnego stanu wł./wył. Ten stan pojawia się już jako zwykła encja przełącznika — użyj jego przejść wł./wył. jako wyzwalacza we własnych automatyzacjach Home Assistant. Wyłączenie tej opcji usuwa utworzone przez nią automatyzacje i stany. Domyślnie: wyłączone (brak nowych encji, nic nie jest tworzone na kontrolerze)."
+              "keypad_ha_bridge": "Gdy WŁĄCZONE: dla każdego urządzenia Shutter/Light Control II z fizycznym, oddzielnym przyciskiem tworzona jest niewielka automatyzacja bezpośrednio na Bosch Smart Home Controller, która po naciśnięciu przycisku generuje impuls wirtualnego stanu wł./wył. Ten stan pojawia się już jako zwykła encja przełącznika — użyj jego przejść wł./wył. jako wyzwalacza we własnych automatyzacjach Home Assistant. Wyłączenie tej opcji usuwa utworzone przez nią automatyzacje i stany. Domyślnie: wyłączone (brak nowych encji, nic nie jest tworzone na kontrolerze).",
+              "turn_on_manual": "Gdy WŁĄCZONE: „Włącz” na regulatorze klimatu pomieszczenia uruchamia tryb ręczny (jak tryb Ogrzewanie) zamiast automatycznego. Sterownik nie zgłasza poprzedniego trybu, gdy pomieszczenie jest wyłączone. Domyślnie: wyłączone (automatyczny)."
             }
           },
           "presence": {

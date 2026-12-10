@@ -87,6 +87,9 @@ OPT_TEMPERATURE_DROP_ENTITIES = "temperature_drop_entities"
 # Opt-in (#395): SHC-side automation per keypad button, pulsing a
 # UserDefinedState (already a switch entity) usable as an HA trigger.
 OPT_KEYPAD_HA_BRIDGE = "keypad_ha_bridge"
+# #460: climate.turn_on on a room climate control starts Manual (same as
+# set_hvac_mode heat) instead of the controller's own Auto. Default False.
+OPT_TURN_ON_MANUAL = "turn_on_manual"
 
 # Camera Tool companion project
 CAMERA_TOOL_URL = (
