@@ -93,15 +93,15 @@
             "description": "Prepínajte typy entít, ktoré integrácia vytvára.",
             "data": {
               "scenarios_as_buttons": "Zobraziť scenáre ako tlačidlové entity",
-              "diagnostic_entities": "Vytvoriť diagnostické senzory",
+              "diagnostic_entities": "Vytvoriť diagnostické snímače",
               "enable_rawscan_service": "Povoliť diagnostickú službu rawscan",
               "all_light_switches_as_light": "Sprístupniť VŠETKY Light/Shutter Control II ako svetlá",
               "light_switches_as_light": "Zobraziť Light/Shutter Control II ako svetlá",
               "suppress_hue_lights": "Skryť svetlá Hue z Bosch SHC",
-              "suppress_power_sensors": "Skryť senzory výkonu a energie",
+              "suppress_power_sensors": "Skryť snímače výkonu a energie",
               "scenarios_filter": "Filter tlačidál scenárov",
               "suppress_ledvance_lights": "Skryť svetlá LEDVANCE z Bosch SHC",
-              "suppress_motion_indicator_light": "Skryť indikátor pohybového senzora",
+              "suppress_motion_indicator_light": "Skryť indikátor pohybového snímača",
               "suppress_camera_switches": "Skryť prepínače kamery Bosch",
               "room_light_groups": "Povoliť skupiny osvetlenia podľa miestností",
               "automation_rules_as_entities": "Zobraziť automatizačné pravidlá Bosch ako entity",
@@ -111,15 +111,15 @@
             },
             "data_description": {
               "scenarios_as_buttons": "Keď ZAP: každý scenár Bosch SHC sa zobrazí aj ako tlačidlová entita v Home Assistant (okrem služby trigger_scenario). Užitočné pre dlaždice panela a automatizácie, ktoré priamo spúšťajú scenáre. Predvolené: vyp.",
-              "diagnostic_entities": "Keď ZAP (predvolené): pre každé podporované zariadenie sa vytvoria entity diagnostických senzorov — poloha ventilového zdvíhača (termostaty) a kvalita komunikácie (inteligentné zásuvky). Vypnite, aby ste znížili počet entít, ak tieto senzory nepotrebujete.",
+              "diagnostic_entities": "Keď ZAP (predvolené): pre každé podporované zariadenie sa vytvoria entity diagnostických snímačov — poloha ventilového zdvíhača (termostaty) a kvalita komunikácie (inteligentné zásuvky). Vypnite, aby ste znížili počet entít, ak tieto snímače nepotrebujete.",
               "enable_rawscan_service": "Keď ZAP: zaregistruje službu bosch_shc.trigger_rawscan na ladenie surového API. Vypnite, aby ste ju skryli. Predvolené: zap.",
               "all_light_switches_as_light": "Zapnite, ak chcete zobraziť každé zariadenie Light Control II / vstavaný svetelný prepínač naraz ako entitu `light` — prepíše individuálny výber nižšie. Vypnuté (predvolené) zachováva výber pre každé zariadenie zvlášť. Rovnaká poznámka: tým sa zmení doména entity (`switch.*` ↔ `light.*`), preto aktualizujte automatizácie a panely, ktoré odkazujú na staré entity.",
               "light_switches_as_light": "Vyberte zariadenia Light Control II / vstavaný svetelný vypínač, ktoré by sa mali zobrazovať ako entity `light` namiesto entít `switch`. Prepínač každého vybraného zariadenia je nahradený svetlom so zapnutím/vypnutím. Ponechajte prázdne (predvolené), aby zostali ako switches. Zmena prehodí doménu entity (`switch.*` ↔ `light.*`), preto aktualizujte všetky automatizácie alebo ovládacie panely odkazujúce na starú entitu.",
               "suppress_hue_lights": "Keď ZAPNUTÉ: svetlá Hue spárované so SHC sa nevytvoria ako entity. Použite pre zamedzenie duplikátov s integráciou Hue. Predvolené: vypnuté.",
-              "suppress_power_sensors": "Keď ZAPNUTÉ: senzory výkonu a energie (W / kWh) sa nevytvoria pre inteligentné zásuvky, prepínače BSM, mikromoduly a správcu EMMA. Predvolené: vypnuté.",
+              "suppress_power_sensors": "Keď ZAPNUTÉ: snímače výkonu a energie (W / kWh) sa nevytvoria pre inteligentné zásuvky, prepínače BSM, mikromoduly a správcu EMMA. Predvolené: vypnuté.",
               "scenarios_filter": "Nechajte prázdne pre vytvorenie tlačidál pre VŠETKY scenáre (predvolené). Vyberte jeden alebo viac pre obmedzenie. Platí len keď je zapnuté 'Scenáre ako tlačidā'.",
               "suppress_ledvance_lights": "Keď ZAPNUTÉ: svetlá LEDVANCE spárované so SHC sa nevytvoria ako entity. Použite pre zamedzenie duplikátov s integráciou LEDVANCE alebo Zigbee. Predvolené: vypnuté.",
-              "suppress_motion_indicator_light": "Keď ZAPNUTÉ: entita LED indikátora pohybového senzora II sa nevytvorí. Predvolené: vypnuté.",
+              "suppress_motion_indicator_light": "Keď ZAPNUTÉ: entita LED indikátora pohybového snímača II sa nevytvorí. Predvolené: vypnuté.",
               "suppress_camera_switches": "Keď ZAPNUTÉ: prepínače ochrany súkromia, svetla a oznámení pre kamery Bosch (Eyes / 360 / Outdoor Gen2) sa nevytvoria. Použite s Bosch Camera Tool. Predvolené: vypnuté.",
               "room_light_groups": "Keď ZAPNUTÉ: vytvorí sa jedna agregovaná entita `light` pre každú miestnosť SHC s 2 a viacerými stmievateľnými/farebnými svetlami (stmievače LEDVANCE, Hue, Light/Shutter Control II), čo umožňuje zapnúť/vypnúť všetky svetlá v miestnosti z jednej entity — podobne ako už funguje riadenie kúrenia na úrovni miestnosti cez Room Climate Control. Iba zapnutie/vypnutie, bez agregácie jasu alebo farby. Predvolené: vypnuté (žiadne nové entity).",
               "automation_rules_as_entities": "Keď je ZAPNUTÉ: pre každé automatizačné pravidlo nakonfigurované v aplikácii Bosch sa vytvorí prepínač (povoliť/zakázať) a tlačidlo (ručné spustenie) — vlastný lokálny nástroj pre pravidlá Bosch, úplne oddelený od automatizácií Home Assistant. Predvolené: vypnuté (žiadne nové entity).",
@@ -349,16 +349,16 @@
         }
       },
       "terminal_type": {
-        "name": "Pripojenie senzora",
+        "name": "Pripojenie snímača",
         "state": {
           "not_connected": "Nepoužité",
-          "floor_sensor_connected": "Pripojený podlahový senzor",
-          "floor_sensor_used_for_regulation": "Podlahový senzor použitý na reguláciu",
-          "floor_sensor_displayed": "Káblový teplotný senzor (bez regulácie)",
-          "floor_sensor_displayed_and_used_for_regulation": "Káblový teplotný senzor (s reguláciou)",
-          "volt_free_sensor_connected": "Pripojený bezpotenciálový senzor",
+          "floor_sensor_connected": "Pripojený podlahový snímač",
+          "floor_sensor_used_for_regulation": "Podlahový snímač použitý na reguláciu",
+          "floor_sensor_displayed": "Káblový teplotný snímač (bez regulácie)",
+          "floor_sensor_displayed_and_used_for_regulation": "Káblový teplotný snímač (s reguláciou)",
+          "volt_free_sensor_connected": "Pripojený bezpotenciálový snímač",
           "volt_free_sensor_connected_and_used_for_operation": "Bezpotenciálový kontakt",
-          "outdoor_sensor_connected": "Vonkajší teplotný senzor"
+          "outdoor_sensor_connected": "Vonkajší teplotný snímač"
         }
       },
       "valve_type": {
@@ -989,7 +989,7 @@
       "message": "Zmena stavu alarmu zlyhala."
     },
     "diagnostic_entities_disabled": {
-      "message": "Diagnostické entity sú pre tento SHC vypnuté. Zapnite „Vytvoriť diagnostické senzory“ v možnostiach integrácie a stlačte tlačidlo znova."
+      "message": "Diagnostické entity sú pre tento SHC vypnuté. Zapnite „Vytvoriť diagnostické snímače“ v možnostiach integrácie a stlačte tlačidlo znova."
     },
     "button_press_failed": {
       "message": "Stlačenie tlačidla zlyhalo."
