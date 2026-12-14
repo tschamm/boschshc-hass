@@ -96,5 +96,8 @@ jobs:
         # stale keys), and en.json entity section stays in sync with strings.json.
         run: python3 scripts/check-translations.py
 
+      - name: manifest version matches newest CHANGELOG entry
+        run: python3 scripts/check-manifest-version.py
+
       - name: comment length (no design-memo comments)
         run: python3 scripts/check-comment-length.py

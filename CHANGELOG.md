@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.54 — Correct version shown in Home Assistant and HACS
+
+- The integration reported version 0.12.50 in Home Assistant and HACS after
+  updating to 0.12.51, 0.12.52 or 0.12.53, because the version in
+  `manifest.json` had not been raised. The code of those releases was
+  already up to date; only the displayed number was wrong. The release
+  workflow now refuses to publish a tag whose version does not match
+  `manifest.json`.
+
 ## 0.12.53 — Option to start Room Climate Control in Manual on turn on
 
 - New option "Turn on climate in Manual mode" (default off). The Bosch
