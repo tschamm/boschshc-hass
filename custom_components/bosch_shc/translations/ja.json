@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "暖房スケジュール"
+      },
       "open_windows_doors": {
         "name": "開いているドアと窓"
       },

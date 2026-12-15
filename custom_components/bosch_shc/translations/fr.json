@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "Programme de chauffage"
+      },
       "open_windows_doors": {
         "name": "Portes et fenêtres ouvertes"
       },

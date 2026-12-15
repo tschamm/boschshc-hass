@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "Розклад опалення"
+      },
       "open_windows_doors": {
         "name": "Відчинені двері та вікна"
       },

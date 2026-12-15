@@ -448,6 +448,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "Heizwochenplan"
+      },
       "open_windows_doors": {
         "name": "Offene Türen und Fenster"
       },
