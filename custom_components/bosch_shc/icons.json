@@ -59,6 +59,9 @@
       "communication_quality": {
         "default": "mdi:wifi"
       },
+      "heating_schedule": {
+        "default": "mdi:calendar-clock"
+      },
       "keypad_trigger": {
         "default": "mdi:gesture-tap-button"
       },

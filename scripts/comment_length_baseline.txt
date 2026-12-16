@@ -19,6 +19,9 @@
 # was condensed to 2 lines rather than added here.
 # Re-shifted 2026-12-14: room-climate schedule setup adds the per-room sensor
 # wiring before existing sensor.py blocks; no new comment blocks were added.
+# Re-shifted 2026-12-16: PR review follow-up (fetch failure handling, parser
+# validation, entity category, immediate first fetch) added lines ahead of
+# sensor.py's baselined blocks; no new comment blocks were added.
 custom_components/bosch_shc/alarm_control_panel.py:100
 custom_components/bosch_shc/button.py:141
 custom_components/bosch_shc/button.py:157
@@ -72,26 +75,26 @@ custom_components/bosch_shc/select.py:96
 custom_components/bosch_shc/select.py:192
 custom_components/bosch_shc/select.py:762
 custom_components/bosch_shc/select.py:841
-custom_components/bosch_shc/sensor.py:1018
-custom_components/bosch_shc/sensor.py:103
-custom_components/bosch_shc/sensor.py:1060
-custom_components/bosch_shc/sensor.py:1112
-custom_components/bosch_shc/sensor.py:1123
-custom_components/bosch_shc/sensor.py:1143
+custom_components/bosch_shc/sensor.py:1027
+custom_components/bosch_shc/sensor.py:105
+custom_components/bosch_shc/sensor.py:1069
+custom_components/bosch_shc/sensor.py:1121
+custom_components/bosch_shc/sensor.py:1132
 custom_components/bosch_shc/sensor.py:1152
-custom_components/bosch_shc/sensor.py:1160
+custom_components/bosch_shc/sensor.py:1161
 custom_components/bosch_shc/sensor.py:1169
-custom_components/bosch_shc/sensor.py:1182
-custom_components/bosch_shc/sensor.py:1258
-custom_components/bosch_shc/sensor.py:1273
-custom_components/bosch_shc/sensor.py:1295
-custom_components/bosch_shc/sensor.py:1354
-custom_components/bosch_shc/sensor.py:204
-custom_components/bosch_shc/sensor.py:354
-custom_components/bosch_shc/sensor.py:620
-custom_components/bosch_shc/sensor.py:631
-custom_components/bosch_shc/sensor.py:956
-custom_components/bosch_shc/sensor.py:974
+custom_components/bosch_shc/sensor.py:1178
+custom_components/bosch_shc/sensor.py:1191
+custom_components/bosch_shc/sensor.py:1267
+custom_components/bosch_shc/sensor.py:1282
+custom_components/bosch_shc/sensor.py:1304
+custom_components/bosch_shc/sensor.py:1363
+custom_components/bosch_shc/sensor.py:213
+custom_components/bosch_shc/sensor.py:363
+custom_components/bosch_shc/sensor.py:629
+custom_components/bosch_shc/sensor.py:640
+custom_components/bosch_shc/sensor.py:965
+custom_components/bosch_shc/sensor.py:983
 custom_components/bosch_shc/switch.py:200
 custom_components/bosch_shc/switch.py:211
 custom_components/bosch_shc/switch.py:239

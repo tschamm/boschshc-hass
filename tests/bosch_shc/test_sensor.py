@@ -3415,8 +3415,33 @@ def test_active_heating_schedule_selects_active_profile_and_normalizes_points():
                                 "startTimeMinutes": "invalid",
                                 "value": {"temperature": 17.0},
                             },
+                            {
+                                "startTimeMinutes": 1440,
+                                "value": {"temperature": 17.0},
+                            },
+                            {
+                                "startTimeMinutes": -1,
+                                "value": {"temperature": 17.0},
+                            },
+                            {
+                                "startTimeMinutes": 400,
+                                "value": {"temperature": float("nan")},
+                            },
+                            {
+                                "startTimeMinutes": 410,
+                                "value": {"temperature": float("inf")},
+                            },
                         ],
-                    }
+                    },
+                    {
+                        "day": "FUNDAY",
+                        "switchPoints": [
+                            {
+                                "startTimeMinutes": 60,
+                                "value": {"temperature": 19.0},
+                            }
+                        ],
+                    },
                 ],
             },
         ],
@@ -3462,6 +3487,7 @@ def test_room_heating_schedule_sensor_fetches_and_exposes_active_schedule():
             id="roomClimateControl_hz_4",
             root_device_id="shc1",
             name="Living room",
+            status="AVAILABLE",
         ),
         entry_id="entry1",
         room_name="Living room",
@@ -3473,6 +3499,8 @@ def test_room_heating_schedule_sensor_fetches_and_exposes_active_schedule():
     api.get_climate_schedules.assert_awaited_once_with(
         "roomClimateControl_hz_4", "heating"
     )
+    assert sensor.available is True
+    assert sensor.entity_category is EntityCategory.DIAGNOSTIC
     assert sensor.native_value == "active"
     assert sensor.extra_state_attributes == {
         "active_schedule_id": "active",
@@ -3511,6 +3539,7 @@ def test_room_heating_schedule_sensor_handles_api_error():
             id="roomClimateControl_hz_4",
             root_device_id="shc1",
             name="Living room",
+            status="AVAILABLE",
         ),
         entry_id="entry1",
         room_name=None,
@@ -3519,8 +3548,102 @@ def test_room_heating_schedule_sensor_handles_api_error():
 
     asyncio.run(sensor.async_update())
 
+    assert sensor.available is False
     assert sensor.native_value is None
     assert sensor.extra_state_attributes is None
+
+
+def _schedule_sensor_with(api):
+    return RoomHeatingScheduleSensor(
+        device=SimpleNamespace(
+            id="roomClimateControl_hz_4",
+            root_device_id="shc1",
+            name="Living room",
+            status="AVAILABLE",
+        ),
+        entry_id="entry1",
+        room_name=None,
+        api=api,
+    )
+
+
+_SCHEDULE_OK = {
+    "activeScheduleId": "active",
+    "scheduleData": [
+        {"id": "active", "profiles": [{"day": "MONDAY", "switchPoints": []}]}
+    ],
+}
+
+
+async def _update_twice(sensor):
+    """Run two fetches with the 15-minute throttle bypassed in between."""
+    await sensor.async_update()
+    sensor._last_schedule_refresh = asyncio.get_running_loop().time() - 16 * 60
+    await sensor.async_update()
+
+
+def test_room_heating_schedule_sensor_keeps_last_schedule_after_error():
+    api = MagicMock()
+    api.get_climate_schedules = AsyncMock(
+        side_effect=[_SCHEDULE_OK, SHCException("unavailable")]
+    )
+    sensor = _schedule_sensor_with(api)
+
+    asyncio.run(_update_twice(sensor))
+
+    assert api.get_climate_schedules.await_count == 2
+    assert sensor.available is True
+    assert sensor.native_value == "active"
+    assert sensor.extra_state_attributes == {
+        "active_schedule_id": "active",
+        "weekly_profiles": [{"day": "MONDAY", "switch_points": []}],
+    }
+
+
+def test_room_heating_schedule_sensor_keeps_last_schedule_after_bad_payload():
+    api = MagicMock()
+    api.get_climate_schedules = AsyncMock(
+        side_effect=[
+            _SCHEDULE_OK,
+            {"activeScheduleId": "other", "scheduleData": []},
+        ]
+    )
+    sensor = _schedule_sensor_with(api)
+
+    asyncio.run(_update_twice(sensor))
+
+    assert sensor.available is True
+    assert sensor.native_value == "active"
+    assert sensor.extra_state_attributes == {
+        "active_schedule_id": "active",
+        "weekly_profiles": [{"day": "MONDAY", "switch_points": []}],
+    }
+
+
+def test_room_heating_schedule_sensor_fetches_immediately_when_added():
+    api = MagicMock()
+    api.get_climate_schedules = AsyncMock(return_value=_SCHEDULE_OK)
+    device = SimpleNamespace(
+        id="roomClimateControl_hz_4",
+        root_device_id="shc1",
+        name="Living room",
+        status="AVAILABLE",
+        device_services=[],
+        subscribe_callback=MagicMock(),
+        unsubscribe_callback=MagicMock(),
+    )
+    sensor = RoomHeatingScheduleSensor(
+        device=device, entry_id="entry1", room_name="Living room", api=api
+    )
+
+    async def _add():
+        await sensor.async_added_to_hass()
+
+    asyncio.run(_add())
+
+    api.get_climate_schedules.assert_awaited_once()
+    assert sensor.available is True
+    assert sensor.native_value == "active"
 
 
 def test_sensor_setup_adds_schedule_sensor_to_room_climate_device():
@@ -3542,6 +3665,27 @@ def test_sensor_setup_adds_schedule_sensor_to_room_climate_device():
     )
     assert sensor._api is session.api
     assert sensor._device is device
+
+
+def test_sensor_setup_skips_schedule_sensor_without_lib_support():
+    device = _fake_dev(
+        "roomClimateControl_hz_4",
+        name="Living room",
+        room_id="room1",
+        next_setpoint_temperature=21.0,
+    )
+    session = _make_fake_session(climate_controls=[device])
+    # boschshcpy 0.6.27 (the manifest minimum) has no get_climate_schedules
+    session.api = SimpleNamespace()
+
+    entities = _run_setup(session)
+
+    assert not any(
+        isinstance(entity, RoomHeatingScheduleSensor) for entity in entities
+    )
+    assert any(
+        isinstance(entity, NextSetpointTemperatureSensor) for entity in entities
+    )
 
 
 def test_presence_simulation_running_start_reads_value():

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
@@ -138,6 +140,13 @@ async def async_setup_entry(  # noqa: C901
                     room_name=room_name,
                     api=api,
                 )
+            )
+        elif api is not None:
+            LOGGER.warning(
+                "Skipping the heating schedule sensor for %s: the installed "
+                "boschshcpy does not provide get_climate_schedules. Update "
+                "boschshcpy once tschamm/boschshcpy#72 is released.",
+                climate.id,
             )
         if diagnostic_enabled:
             entities.append(
@@ -1755,16 +1764,13 @@ class SirenSolarChargingSensor(SHCSensor[SHCOutdoorSiren]):  # type: ignore[misc
 
 
 class NextSetpointTemperatureSensor(SHCSensor[SHCClimateControl]):  # type: ignore[misc]
-    """Room-climate next scheduled setpoint and change time."""
+    """Room-climate "next scheduled change" info (hass#120 audit)."""
 
     entity_description = SENSOR_DESCRIPTIONS[NEXT_SETPOINT_TEMPERATURE_SENSOR]
     _unrecorded_attributes = frozenset({"next_change_at"})
 
     def __init__(
-        self,
-        device: SHCClimateControl,
-        entry_id: str,
-        room_name: str | None = None,
+        self, device: SHCClimateControl, entry_id: str, room_name: str | None = None
     ) -> None:
         """Initialize the next-setpoint-temperature sensor."""
         super().__init__(device, self.entity_description, entry_id)
@@ -1790,8 +1796,11 @@ class RoomHeatingScheduleSensor(SHCEntity, SensorEntity):  # type: ignore[misc]
 
     _attr_has_entity_name = True
     _attr_translation_key = "heating_schedule"
-    _attr_icon = "mdi:calendar-clock"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_should_poll = True
+    # Unavailable until the first successful fetch; later failures keep the
+    # last valid schedule visible instead of going unavailable.
+    _attr_available = False
     _unrecorded_attributes = frozenset({"weekly_profiles"})
     _schedule_refresh_interval = timedelta(minutes=15)
 
@@ -1808,7 +1817,20 @@ class RoomHeatingScheduleSensor(SHCEntity, SensorEntity):  # type: ignore[misc]
         self._api = api
         self._active_schedule: dict[str, Any] | None = None
         self._last_schedule_refresh: float | None = None
+        self._failure_logged = False
         self._attr_unique_id = f"{device.root_device_id}_{device.id}_heating_schedule"
+
+    async def async_added_to_hass(self) -> None:
+        """Fetch the schedule right away instead of waiting for the first poll."""
+        await super().async_added_to_hass()
+        await self.async_update()
+
+    @property
+    def available(self) -> bool:
+        """Only report available once a valid schedule was fetched."""
+        if not self._attr_available:
+            return False
+        return super().available
 
     @property
     def device_name(self) -> str:
@@ -1846,6 +1868,8 @@ class RoomHeatingScheduleSensor(SHCEntity, SensorEntity):  # type: ignore[misc]
 
         Bosch does not send the full weekly schedule through the long-poll
         stream; ordinary setpoint changes continue to arrive through push.
+        The refresh timestamp is set for failed fetches as well, so a broken
+        endpoint is retried at the 15-minute cadence instead of on every poll.
         """
         get_schedules = getattr(self._api, "get_climate_schedules", None)
         if not callable(get_schedules):
@@ -1858,23 +1882,53 @@ class RoomHeatingScheduleSensor(SHCEntity, SensorEntity):  # type: ignore[misc]
             and now - last_refresh < self._schedule_refresh_interval.total_seconds()
         ):
             return
+        self._last_schedule_refresh = now
 
         try:
             response = await get_schedules(self._device.id, "heating")
-        except SHCException as err:
-            LOGGER.debug(
-                "Failed to fetch the heating schedule for %s: %s",
-                self._device.id,
-                err,
-            )
+        except (SHCException, json.JSONDecodeError, UnicodeDecodeError) as err:
+            self._schedule_fetch_failed(err)
             return
 
-        self._last_schedule_refresh = now
-        self._active_schedule = _active_heating_schedule(response)
+        schedule = _active_heating_schedule(response)
+        if schedule is None:
+            self._schedule_fetch_failed("invalid schedule payload")
+            return
+
+        self._failure_logged = False
+        self._attr_available = True
+        self._active_schedule = schedule
+
+    def _schedule_fetch_failed(self, reason: Any) -> None:
+        """Keep the last valid schedule and log only the first failure."""
+        if not self._failure_logged:
+            LOGGER.warning(
+                "Failed to fetch the heating schedule for %s "
+                "(keeping the last valid schedule): %s",
+                self._device.id,
+                reason,
+            )
+            self._failure_logged = True
+        else:
+            LOGGER.debug(
+                "Still failing to fetch the heating schedule for %s: %s",
+                self._device.id,
+                reason,
+            )
+
+
+_VALID_WEEKDAYS = frozenset(
+    {"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"}
+)
 
 
 def _active_heating_schedule(response: Any) -> dict[str, Any] | None:
-    """Extract the active weekly heating schedule into HA-safe attributes."""
+    """Extract the active weekly heating schedule into HA-safe attributes.
+
+    Values the controller could not have produced are dropped instead of
+    exposed: weekdays must be known day names, switch-point minutes must be
+    within 0-1439 and temperatures must be finite numbers.
+    """
     if not isinstance(response, dict):
         return None
 
@@ -1906,6 +1960,8 @@ def _active_heating_schedule(response: Any) -> dict[str, Any] | None:
     for profile in raw_profiles:
         if not isinstance(profile, dict):
             continue
+        if profile.get("day") not in _VALID_WEEKDAYS:
+            continue
         raw_switch_points = profile.get("switchPoints")
         if not isinstance(raw_switch_points, list):
             continue
@@ -1921,8 +1977,10 @@ def _active_heating_schedule(response: Any) -> dict[str, Any] | None:
             if (
                 isinstance(start_minute, bool)
                 or not isinstance(start_minute, int)
+                or not 0 <= start_minute <= 1439
                 or isinstance(temperature, bool)
                 or not isinstance(temperature, (int, float))
+                or not math.isfinite(temperature)
             ):
                 continue
             switch_points.append(
@@ -1933,7 +1991,7 @@ def _active_heating_schedule(response: Any) -> dict[str, Any] | None:
             )
         profiles.append(
             {
-                "day": profile.get("day"),
+                "day": profile["day"],
                 "switch_points": switch_points,
             }
         )
