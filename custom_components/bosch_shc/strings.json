@@ -449,6 +449,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "Heating schedule"
+      },
       "open_windows_doors": {
         "name": "Open doors and windows"
       },

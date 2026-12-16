@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "Isıtma programı"
+      },
       "open_windows_doors": {
         "name": "Açık Kapılar ve Pencereler"
       },
