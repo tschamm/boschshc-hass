@@ -58,23 +58,22 @@ setpoint changes continue to arrive through the normal SHC push stream.
 
 ### Device view
 
-The sensor appears on the room's `RoomClimateControl` device alongside the
-climate controls and diagnostics:
+The sensor appears in the **Diagnose** section of the room's
+`RoomClimateControl` device alongside the other diagnostic entities:
 
 ![Heating schedule sensor on the device page](images/bosch-shc-device-info.png)
 
-_The screenshot uses a shortened SHC identifier and an example schedule name.
-Most controllers report no schedule name; the state then shows the schedule
-type (`custom` / `system`) instead, which is also exposed as the
-`schedule_type` attribute._
+_The screenshot uses a shortened SHC identifier and example data. The state
+shows the schedule type (`custom` / `system`), which is also exposed as the
+`schedule_type` attribute; controllers usually do not store a schedule name._
 
 In the entity's three-dot menu, **Details** shows the current state and the
 attributes, including the `weekly_profiles` switch-point list:
 
 ![Heating schedule sensor details with weekly_profiles](images/bosch-shc-sensor-details.png)
 
-_The screenshot uses an example schedule name; `weekly_profiles` is visible as
-the list of weekday profiles below the other attributes._
+_The screenshot uses example data; `weekly_profiles` is visible as the list of
+weekday profiles below the other attributes._
 
 ## Dashboard card
 
