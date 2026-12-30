@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "График за отопление"
+      },
       "open_windows_doors": {
         "name": "Отворени врати и прозорци"
       },

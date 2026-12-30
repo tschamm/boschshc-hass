@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "난방 일정"
+      },
       "open_windows_doors": {
         "name": "열린 문과 창문"
       },

@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "Varmeplan"
+      },
       "open_windows_doors": {
         "name": "Åpne dører og vinduer"
       },

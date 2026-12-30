@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "לוח זמנים לחימום"
+      },
       "open_windows_doors": {
         "name": "דלתות וחלונות פתוחים"
       },

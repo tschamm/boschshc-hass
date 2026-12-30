@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "Värmeschema"
+      },
       "open_windows_doors": {
         "name": "Öppna dörrar och fönster"
       },

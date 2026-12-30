@@ -462,6 +462,9 @@
       }
     },
     "sensor": {
+      "heating_schedule": {
+        "name": "Plán vykurovania"
+      },
       "open_windows_doors": {
         "name": "Otvorené dvere a okná"
       },
